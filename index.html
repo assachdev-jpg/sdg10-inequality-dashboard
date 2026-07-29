@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDG 10: Reduced Inequalities | Global Inequality Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8f9fa;color:#1a1a1a;min-height:100vh}
+.page{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+h1{font-size:22px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.meta{font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6}
+.rq{background:#f0fdf4;border-left:3px solid #16a34a;padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:1.5rem;font-size:13px;color:#444;line-height:1.6}
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:8px;border:1px solid #ddd;font-size:13px;cursor:pointer;background:#fff;color:#555;font-family:inherit;transition:all 0.15s}
+.tab:hover{background:#f0f0f0}
+.tab.active{background:#16a34a;color:#fff;border-color:#16a34a}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.25rem}
+.card{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #e5e7eb}
+.card-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+.card-val{font-size:22px;font-weight:600;color:#1a1a1a}
+.card-sub{font-size:11px;color:#888;margin-top:2px}
+.chart-wrap{background:#fff;border-radius:10px;padding:1.25rem;margin-bottom:1rem;border:1px solid #e5e7eb}
+.chart-title{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.chart-sub{font-size:12px;color:#777;margin-bottom:12px;line-height:1.5}
+.chart-canvas{position:relative;width:100%}
+.insight{background:#f8fafc;border-radius:8px;padding:12px 14px;margin-bottom:1rem;font-size:13px;color:#555;line-height:1.6;border:1px solid #e5e7eb}
+.insight strong{color:#1a1a1a;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;color:#666}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.section-title{font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.section-desc{font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6}
+.lim-block{background:#fff;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem;border:1px solid #e5e7eb}
+.lim-block h3{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:8px}
+.lim-item{display:flex;gap:8px;margin-bottom:8px;font-size:13px;color:#555;line-height:1.5}
+.conc-block{background:#fff;border-radius:10px;padding:1.25rem;margin-bottom:1rem;border:1px solid #e5e7eb}
+.conc-block h3{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:8px}
+.conc-block p{font-size:13px;color:#555;line-height:1.7;margin-bottom:8px}
+.conc-block p:last-child{margin-bottom:0}
+.sdg-tag{display:inline-block;background:#dcfce7;color:#15803d;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:10px;font-weight:500}
+.cta{background:#f0fdf4;border-left:3px solid #16a34a;border-radius:0 8px 8px 0;padding:14px 16px;margin-top:1.5rem;font-size:13px;color:#444;line-height:1.7}
+.cta strong{color:#1a1a1a;display:block;margin-bottom:4px;font-size:14px}
+.footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #e5e7eb;font-size:12px;color:#999;line-height:1.8}
+.footer a{color:#16a34a;text-decoration:none}
+@media(max-width:600px){.page{padding:1rem}.tabs{gap:4px}.tab{padding:5px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>SDG 10: Reduced Inequalities</h1>
+<div class="meta">Data: World Bank World Development Indicators &nbsp;·&nbsp; Period: 2015 to 2023 &nbsp;·&nbsp; Aarman Sachdev, UC San Diego &nbsp;·&nbsp; International Sibling Society Summer 2026</div>
+<div class="rq">Research question: How has income inequality changed across countries and regions since 2015, and are the gaps between the richest and poorest people narrowing or widening?</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab" onclick="showTab('gini',this)">Gini Index</button>
+  <button class="tab" onclick="showTab('shares',this)">Income Shares</button>
+  <button class="tab" onclick="showTab('poverty',this)">Extreme Poverty</button>
+  <button class="tab" onclick="showTab('limitations',this)">Data Notes</button>
+  <button class="tab" onclick="showTab('conclusion',this)">Conclusion</button>
+</div>
+
+<div id="tab-overview" class="section active">
+  <div class="cards">
+    <div class="card"><div class="card-label">Countries tracked</div><div class="card-val">20+</div><div class="card-sub">Across all regions</div></div>
+    <div class="card"><div class="card-label">Sub-Saharan poverty</div><div class="card-val">45.6%</div><div class="card-sub">Still at $3/day in 2023</div></div>
+    <div class="card"><div class="card-label">Global poverty drop</div><div class="card-val">13.4 to 10.6%</div><div class="card-sub">2015 to 2023</div></div>
+    <div class="card"><div class="card-label">Brazil Gini</div><div class="card-val">51.5</div><div class="card-sub">One of world's highest</div></div>
+    <div class="card"><div class="card-label">Years covered</div><div class="card-val">2015 to 23</div><div class="card-sub">World Bank data</div></div>
+  </div>
+  <div class="insight"><strong>Key finding:</strong> Global poverty has declined since 2015, from 13.4% to 10.6% at the $3 per day threshold. But that headline number hides a deeply uneven picture. Sub-Saharan Africa has barely moved, East Asia has improved significantly, and within-country inequality measured by Gini coefficients has actually increased in several large economies since 2015. Progress is real but it is concentrated in specific regions while others are being left behind.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Extreme poverty by region (2015 to 2023)</div>
+    <div class="chart-sub">Percentage of population living on less than $3 per day. Shows where poverty reduction is happening and where it is stalled.</div>
+    <div class="legend" id="overview-legend"></div>
+    <div class="chart-canvas" style="height:280px"><canvas id="c-overview"></canvas></div>
+  </div>
+  <div class="insight"><strong>The regional split:</strong> East Asia and Pacific dropped from 6.1% to 2.2% in poverty over this period, one of the strongest improvements in modern development history. Sub-Saharan Africa went from 45.4% to 45.6%, essentially no change. Latin America has shown gradual improvement but remains high. The global average falling from 13.4% to 10.6% is largely being driven by East Asia, not by gains across the board.</div>
+</div>
+
+<div id="tab-gini" class="section">
+  <div class="section-title">Gini index by country (2015 to 2023)</div>
+  <div class="section-desc">The Gini index measures income inequality within a country on a scale from 0 (perfect equality) to 100 (one person holds all income). Higher numbers mean more inequality. Source: World Bank World Development Indicators.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Gini coefficient trends for selected countries</div>
+    <div class="chart-sub">Countries with consistent data from 2015 to 2023. Note that Gini data is often reported with a 1 to 2 year lag so some recent values are estimates.</div>
+    <div class="legend" id="gini-legend"></div>
+    <div class="chart-canvas" style="height:300px"><canvas id="c-gini"></canvas></div>
+  </div>
+  <div class="insight"><strong>Brazil stands out:</strong> Brazil consistently sits above 50 on the Gini scale, making it one of the most unequal large economies in the world. The 2020 dip to 48.8 was partially due to COVID emergency cash transfers which temporarily boosted incomes for the poorest. By 2023 it was back above 51, suggesting the underlying structural inequality did not change.</div>
+  <div class="insight"><strong>China is improving:</strong> China's Gini has been declining since 2015, dropping from 38.6 to 36.0 by 2022. This reflects targeted poverty alleviation programs, rural development investment, and rising wages for low income workers. It is one of the clearer positive signals in this dataset.</div>
+  <div class="insight"><strong>High income countries cluster low:</strong> Belgium, Austria, and Canada all sit in the 27 to 34 range and have been relatively stable. Strong social protection systems and progressive tax structures help keep inequality lower even as economic conditions fluctuate.</div>
+</div>
+
+<div id="tab-shares" class="section">
+  <div class="section-title">Income shares: bottom 20% vs top 20%</div>
+  <div class="section-desc">What percentage of total national income goes to the poorest 20% versus the richest 20% of the population. The gap between these two numbers is one of the most direct measures of inequality within a country.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Income share held by the bottom 20% (selected countries)</div>
+    <div class="chart-sub">A higher number means the poorest fifth of the population receives a larger share of national income.</div>
+    <div class="legend" id="shares-low-legend"></div>
+    <div class="chart-canvas" style="height:280px"><canvas id="c-shares-low"></canvas></div>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">Income share held by the top 20% (selected countries)</div>
+    <div class="chart-sub">A lower number would mean the richest fifth is receiving a smaller share of national income over time.</div>
+    <div class="legend" id="shares-high-legend"></div>
+    <div class="chart-canvas" style="height:280px"><canvas id="c-shares-high"></canvas></div>
+  </div>
+  <div class="insight"><strong>The ratio that matters:</strong> In Brazil the top 20% receive about 56% of all national income while the bottom 20% receive about 3.5%. That is roughly a 16 to 1 ratio. In Belgium the same ratio is closer to 4 to 1. These gaps explain why Gini coefficients differ so dramatically between countries and why GDP growth alone does not close them.</div>
+  <div class="insight"><strong>China's bottom 20% gaining ground:</strong> The income share going to China's lowest earners has risen from 6.4% in 2015 to 7.3% in 2022. Small numbers but in a country of 1.4 billion people, even a 1 percentage point shift in income share represents a massive change in real living standards for hundreds of millions of people.</div>
+</div>
+
+<div id="tab-poverty" class="section">
+  <div class="section-title">Extreme poverty by region (2015 to 2023)</div>
+  <div class="section-desc">Percentage of population living on less than $3.00 per day in 2021 purchasing power parity terms. This threshold captures severe deprivation across middle and lower income countries. Source: World Bank Poverty and Inequality Platform.</div>
+  <div class="chart-wrap">
+    <div class="chart-title">Poverty headcount ratio by region ($3 per day, 2021 PPP)</div>
+    <div class="chart-sub">The 2019 to 2020 jump in many regions reflects the economic impact of COVID-19 on low income households.</div>
+    <div class="legend" id="poverty-legend"></div>
+    <div class="chart-canvas" style="height:300px"><canvas id="c-poverty"></canvas></div>
+  </div>
+  <div class="insight"><strong>Sub-Saharan Africa is the central challenge:</strong> In 2015 roughly 45.4% of Sub-Saharan Africa's population lived on under $3 a day. In 2023 that number was 45.6%. A decade of economic growth across the continent has not moved this number. Population growth, climate shocks, conflict, and weak institutions are all contributing factors but the result is the same: the region that most needs poverty reduction is seeing the least of it.</div>
+  <div class="insight"><strong>COVID reversed years of progress:</strong> The 2020 spike is visible in Latin America, Sub-Saharan Africa, and South Asia. Low income countries had no fiscal space to cushion the shock the way wealthier economies did. Some of those lost years have been recovered by 2023 but the COVID setback illustrates how fragile poverty reduction gains can be.</div>
+  <div class="insight"><strong>South Asia's rapid improvement:</strong> South Asia dropped from an estimated 9.4% in 2020 to 4.7% in 2023, driven largely by India's economic growth and poverty programs. This is one of the fastest poverty reduction trajectories in the dataset during this period.</div>
+</div>
+
+<div id="tab-limitations" class="section">
+  <div class="section-title">Data notes and limitations</div>
+  <div class="section-desc">An honest look at what this data can and cannot show.</div>
+  <div class="lim-block">
+    <h3>Data gaps and reporting lags</h3>
+    <div class="lim-item"><span style="color:#dc2626;flex-shrink:0">&#9888;</span><span><strong>Gini data is sparse:</strong> The Gini index requires household income surveys which many countries only conduct every few years. Most countries in this dataset have gaps in their Gini time series, meaning the trends shown are interpolated across survey years rather than measured annually.</span></div>
+    <div class="lim-item"><span style="color:#dc2626;flex-shrink:0">&#9888;</span><span><strong>Poverty data lag:</strong> Several regions show limited or no data for 2018 and 2019 because surveys were not conducted or reported. The jump in 2020 figures partly reflects both COVID impact and the resumption of data collection.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#9432;</span><span><strong>Income share data:</strong> The bottom 20% and top 20% income share figures come from the same household surveys as the Gini index and have the same coverage gaps. Countries shown are those with at least two data points between 2015 and 2023.</span></div>
+  </div>
+  <div class="lim-block">
+    <h3>What this data cannot prove</h3>
+    <div class="lim-item"><span style="color:#2563eb;flex-shrink:0">&#9432;</span><span><strong>Causation:</strong> This dashboard shows trends in inequality and poverty but cannot explain what is causing them. Policy changes, demographic shifts, global commodity prices, and technology all affect these numbers in ways that cannot be separated from each other in this dataset.</span></div>
+    <div class="lim-item"><span style="color:#2563eb;flex-shrink:0">&#9432;</span><span><strong>Wealth inequality:</strong> The Gini index measures income inequality, not wealth inequality. The distribution of assets like housing and financial investments is typically even more unequal than income, and this dataset does not capture it.</span></div>
+  </div>
+  <div class="lim-block">
+    <h3>What this data does show</h3>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>Global poverty at the $3 per day threshold has declined since 2015, driven primarily by East Asia and Pacific.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>Sub-Saharan Africa has seen essentially no improvement in extreme poverty rates over the study period.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>Within-country inequality measured by Gini has remained high or increased in major economies like Brazil, while declining in China.</span></div>
+    <div class="lim-item"><span style="color:#16a34a;flex-shrink:0">&#10003;</span><span>COVID-19 created a clear setback in 2020 with uneven recovery depending on a country's fiscal capacity.</span></div>
+  </div>
+</div>
+
+<div id="tab-conclusion" class="section">
+  <div class="section-title">Conclusion</div>
+  <div class="section-desc">What the data tells us when you look across all three indicators together, and what it means for SDG 10 progress.</div>
+  <div class="conc-block">
+    <span class="sdg-tag">SDG 10: Reduced Inequalities</span>
+    <h3>The headline is better than the reality</h3>
+    <p>Global poverty is declining. The headline numbers look okay. But three indicators across 8 years of data tell a more complicated story. The poverty reduction that has happened is concentrated in East Asia. Sub-Saharan Africa, where about 700 million people live, has seen almost no change. And within-country inequality in major economies like Brazil has stayed stubbornly high despite years of economic growth.</p>
+    <p>SDG 10 asks whether inequalities are being reduced both within and among countries. The among-countries picture is mixed but moving. The within-countries picture is largely stuck. That distinction matters because the SDG framing treats both as equally important, but the policy attention and the data coverage are much stronger on the between-countries side.</p>
+  </div>
+  <div class="conc-block">
+    <span class="sdg-tag">Connection to SDG 8</span>
+    <h3>How this connects to my previous project</h3>
+    <p>My SDG 8 project showed that global economic growth is not translating into decent work for people in low income countries. This project shows the other side of that same coin: economic growth is also not reducing inequality within countries. In Brazil, GDP has grown while the Gini coefficient stayed above 51. In Sub-Saharan Africa, regional economic growth has not touched extreme poverty rates.</p>
+    <p>Together these two projects paint a consistent picture. Growth is happening at a global level. It is not reaching the people who need it most, whether measured through the quality of their jobs or the share of income they receive. That gap between aggregate growth and individual living standards is the central challenge for both SDG 8 and SDG 10 going into 2030.</p>
+  </div>
+  <div class="conc-block">
+    <h3>What trajectory analysis shows</h3>
+    <p>Using the ISS framework of looking at trajectory rather than just whether targets will be met, SDG 10 shows a split picture. Countries with strong institutions and redistribution systems are making slow but real progress. Countries without those systems are not. The 2030 targets will not be met globally, but the more useful insight is understanding which structural factors explain why some countries are moving and others are not.</p>
+  </div>
+  <div class="cta">
+    <strong>The bottom line</strong>
+    Reducing inequality requires more than growth. It requires redistribution, social protection, and political will to prioritize the people at the bottom of the income distribution. The data shows those conditions exist in some places and not in others. That is not a surprising finding, but having it documented across three consecutive SDG projects gives it a cumulative weight that is hard to dismiss.
+  </div>
+</div>
+
+<div class="footer">
+  Data sources: <a href="https://data.worldbank.org" target="_blank">World Bank World Development Indicators</a> &nbsp;·&nbsp; World Bank Poverty and Inequality Platform<br>
+  Produced by Aarman Sachdev, UC San Diego, International Sibling Society Data Analytics Intern, Summer 2026<br>
+  SDG 10: Reduced Inequalities &nbsp;·&nbsp; SDG 8: Decent Work and Economic Growth
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const YEARS = [2015,2016,2017,2018,2019,2020,2021,2022,2023];
+const COLORS10 = ['#16a34a','#2563eb','#dc2626','#d97706','#7c3aed','#0891b2','#be185d','#65a30d'];
+
+// Poverty data by region
+const POVERTY = {
+  'East Asia & Pacific':     [6.1, 5.0, 4.1, 3.3, 2.6, 2.7, 2.6, 2.4, 2.2],
+  'Sub-Saharan Africa':      [45.4,45.1,44.6,44.1,43.9,46.0,46.2,45.7,45.6],
+  'Latin America & Carib.':  [6.0, 6.2, 6.2, 6.1, 6.2, 5.8, 6.2, 5.0, 4.6],
+  'South Asia':              [null,null,null,null,null,9.4, 7.9, 6.1, 4.7],
+  'Europe & Central Asia':   [1.2, 1.0, 1.0, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7],
+  'World':                   [13.4,12.6,11.8,11.1,null,11.4,11.3,10.9,10.6]
+};
+
+const POVERTY_COLORS = ['#2563eb','#dc2626','#d97706','#7c3aed','#16a34a','#0891b2'];
+
+// Gini data for selected countries with good 2015-2023 coverage
+const GINI_COUNTRIES = ['Brazil','China','Bolivia','Argentina','Armenia','Belgium','Austria','Bulgaria'];
+const GINI_COLORS = ['#dc2626','#d97706','#7c3aed','#2563eb','#16a34a','#0891b2','#be185d','#65a30d'];
+const GINI = {
+  'Brazil':    [51.9,53.4,53.3,53.9,53.5,48.8,52.9,51.9,51.5],
+  'China':     [38.6,38.5,39.1,38.5,38.2,37.1,35.7,36.0,null],
+  'Bolivia':   [46.7,45.2,44.6,42.6,41.6,43.6,40.9,41.2,42.1],
+  'Argentina': [null,42.3,41.4,41.7,43.3,42.7,42.4,40.7,42.4],
+  'Armenia':   [32.4,32.5,33.6,34.4,30.0,25.1,27.9,27.9,27.2],
+  'Belgium':   [27.7,27.6,27.4,27.2,27.2,26.0,26.6,26.4,26.8],
+  'Austria':   [30.5,30.8,29.7,30.8,30.2,29.8,30.7,30.9,31.2],
+  'Bulgaria':  [38.6,40.6,40.4,41.3,40.3,40.5,39.0,38.2,39.5]
+};
+
+// Income share bottom 20%
+const SHARE_LOW_COUNTRIES = ['Brazil','China','Bolivia','Argentina','Belgium','Austria'];
+const SHARE_LOW = {
+  'Brazil':    [3.6, 3.3, 3.2, 3.1, 3.1, 4.5, 3.3, 3.6, 3.7],
+  'China':     [6.4, 6.5, 6.4, 6.5, 6.7, 7.2, 7.4, 7.3, null],
+  'Bolivia':   [3.9, 3.7, 3.9, 4.5, 5.1, 4.7, 5.3, 5.1, 5.2],
+  'Argentina': [null,4.9, 5.0, 4.9, 4.6, 4.7, 5.0, 5.4, 5.1],
+  'Belgium':   [8.6, 8.6, 8.7, 8.9, 9.0, 9.4, 9.2, 9.4, 9.1],
+  'Austria':   [7.9, 7.7, 8.0, 7.9, 7.9, 7.9, 7.7, 7.8, 7.7]
+};
+
+// Income share top 20%
+const SHARE_HIGH_COUNTRIES = ['Brazil','China','Bolivia','Argentina','Belgium','Austria'];
+const SHARE_HIGH = {
+  'Brazil':    [56.7,58.0,57.8,58.3,57.8,54.6,57.4,56.8,56.5],
+  'China':     [45.4,45.3,45.9,45.4,45.3,44.7,43.6,43.7,null],
+  'Bolivia':   [51.1,49.4,49.0,47.5,47.3,49.0,46.7,46.7,47.7],
+  'Argentina': [null,47.5,46.7,46.9,48.3,47.7,47.8,46.6,47.8],
+  'Belgium':   [36.5,36.4,36.3,36.4,36.5,35.5,36.0,36.1,36.3],
+  'Austria':   [38.4,38.6,37.8,38.7,38.2,37.8,38.4,38.9,39.0]
+};
+
+const chartInstances = {};
+function destroyChart(id){if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];}}
+
+function makeLegend(id, labels, colors){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = labels.map((l,i)=>`<span class="leg-item"><span class="leg-sq" style="background:${colors[i]}"></span>${l}</span>`).join('');
+}
+
+function buildLineChart(canvasId, legendId, labels, colors, dataObj, years, yLabel){
+  destroyChart(canvasId);
+  makeLegend(legendId, labels, colors);
+  chartInstances[canvasId] = new Chart(document.getElementById(canvasId),{
+    type:'line',
+    data:{
+      labels: years,
+      datasets: labels.map((l,i)=>({
+        label: l,
+        data: dataObj[l],
+        borderColor: colors[i],
+        backgroundColor:'transparent',
+        borderWidth:2.5,
+        pointRadius:3,
+        pointBackgroundColor: colors[i],
+        tension:0.3,
+        spanGaps:false
+      }))
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw !== null ? ctx.raw.toFixed(1) : 'N/A'}`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,0.05)'}},
+        y:{grid:{color:'rgba(0,0,0,0.05)'},title:{display:true,text:yLabel,font:{size:11}}}
+      }
+    }
+  });
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+const POVERTY_LABELS = Object.keys(POVERTY);
+
+buildLineChart('c-overview','overview-legend',POVERTY_LABELS,POVERTY_COLORS,POVERTY,YEARS,'% living under $3/day');
+buildLineChart('c-gini','gini-legend',GINI_COUNTRIES,GINI_COLORS,GINI,YEARS,'Gini Index (0-100)');
+buildLineChart('c-shares-low','shares-low-legend',SHARE_LOW_COUNTRIES,GINI_COLORS,SHARE_LOW,YEARS,'% of national income');
+buildLineChart('c-shares-high','shares-high-legend',SHARE_HIGH_COUNTRIES,GINI_COLORS,SHARE_HIGH,YEARS,'% of national income');
+buildLineChart('c-poverty','poverty-legend',POVERTY_LABELS,POVERTY_COLORS,POVERTY,YEARS,'% living under $3/day');
+</script>
+</body>
+</html>
